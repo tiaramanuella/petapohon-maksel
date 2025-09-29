@@ -1,0 +1,2090 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
+        <link rel="stylesheet" href="css/filter.css">
+<link rel="stylesheet" href="css/nouislider.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="js/tailDT.js"></script>
+<script src="js/nouislider.min.js"></script>
+<script src="js/wNumb.js"></script>
+        <script src="data/pohon_2.js"></script>
+        <script src="data/pohon_connections_3.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+              highlightLayer.setStyle({
+                color: '#ffff00',
+              });
+            } else {
+              highlightLayer.setStyle({
+                fillColor: '#ffff00',
+                fillOpacity: 1
+              });
+            }
+            highlightLayer.openPopup();
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[-5.692235078005412,119.25562142235819],[-5.002831645702155,120.50128520702935]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // add class to format popup if it contains media
+		function addClassToPopupIfMedia(content, popup) {
+			var tempDiv = document.createElement('div');
+			tempDiv.innerHTML = content;
+			if (tempDiv.querySelector('td img')) {
+				popup._contentNode.classList.add('media');
+					// Delay to force the redraw
+					setTimeout(function() {
+						popup.update();
+					}, 10);
+			} else {
+				popup._contentNode.classList.remove('media');
+			}
+		}
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_Voyagernolabelsretina_0');
+        map.getPane('pane_Voyagernolabelsretina_0').style.zIndex = 400;
+        var layer_Voyagernolabelsretina_0 = L.tileLayer('https://a.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}@2x.png', {
+            pane: 'pane_Voyagernolabelsretina_0',
+            opacity: 1.0,
+            attribution: '<a href="https://cartodb.com/basemaps/">Map tiles by CartoDB, under CC BY 3.0. Data by OpenStreetMap, under ODbL.</a>',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 20
+        });
+        layer_Voyagernolabelsretina_0;
+        map.addLayer(layer_Voyagernolabelsretina_0);
+        map.createPane('pane_CartoVoyagerLabels_1');
+        map.getPane('pane_CartoVoyagerLabels_1').style.zIndex = 401;
+        var layer_CartoVoyagerLabels_1 = L.tileLayer('https://cartodb-basemaps-a.global.ssl.fastly.net/rastertiles/voyager/{z}/{x}/{y}.png', {
+            pane: 'pane_CartoVoyagerLabels_1',
+            opacity: 1.0,
+            attribution: '',
+            minZoom: 1,
+            maxZoom: 28,
+            minNativeZoom: 0,
+            maxNativeZoom: 19
+        });
+        layer_CartoVoyagerLabels_1;
+        map.addLayer(layer_CartoVoyagerLabels_1);
+        function pop_pohon_2(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_pohon</th>\
+                        <td>' + (feature.properties['id_pohon'] !== null ? autolinker.link(String(feature.properties['id_pohon']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tanggal_inspeksi</th>\
+                        <td>' + (feature.properties['tanggal_inspeksi'] !== null ? autolinker.link(String(feature.properties['tanggal_inspeksi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">nama_inspektor</th>\
+                        <td>' + (feature.properties['nama_inspektor'] !== null ? autolinker.link(String(feature.properties['nama_inspektor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">dieksekusi_oleh</th>\
+                        <td>' + (feature.properties['dieksekusi_oleh'] !== null ? autolinker.link(String(feature.properties['dieksekusi_oleh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">inspek_dengan</th>\
+                        <td>' + (feature.properties['inspek_dengan'] !== null ? autolinker.link(String(feature.properties['inspek_dengan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ulp</th>\
+                        <td>' + (feature.properties['ulp'] !== null ? autolinker.link(String(feature.properties['ulp']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">penyulang</th>\
+                        <td>' + (feature.properties['penyulang'] !== null ? autolinker.link(String(feature.properties['penyulang']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">zona_proteksi</th>\
+                        <td>' + (feature.properties['zona_proteksi'] !== null ? autolinker.link(String(feature.properties['zona_proteksi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">section</th>\
+                        <td>' + (feature.properties['section'] !== null ? autolinker.link(String(feature.properties['section']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">temuan</th>\
+                        <td>' + (feature.properties['temuan'] !== null ? autolinker.link(String(feature.properties['temuan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ket_temuan</th>\
+                        <td>' + (feature.properties['ket_temuan'] !== null ? autolinker.link(String(feature.properties['ket_temuan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">jumlah_temuan</th>\
+                        <td>' + (feature.properties['jumlah_temuan'] !== null ? autolinker.link(String(feature.properties['jumlah_temuan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tindakan</th>\
+                        <td>' + (feature.properties['tindakan'] !== null ? autolinker.link(String(feature.properties['tindakan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">lokasi</th>\
+                        <td>' + (feature.properties['lokasi'] !== null ? autolinker.link(String(feature.properties['lokasi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">lat_y</th>\
+                        <td>' + (feature.properties['lat_y'] !== null ? autolinker.link(String(feature.properties['lat_y']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">long_x</th>\
+                        <td>' + (feature.properties['long_x'] !== null ? autolinker.link(String(feature.properties['long_x']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">status</th>\
+                        <td>' + (feature.properties['status'] !== null ? autolinker.link(String(feature.properties['status']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tanggal_eksekusi</th>\
+                        <td>' + (feature.properties['tanggal_eksekusi'] !== null ? autolinker.link(String(feature.properties['tanggal_eksekusi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">no_referensi</th>\
+                        <td>' + (feature.properties['no_referensi'] !== null ? autolinker.link(String(feature.properties['no_referensi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_pohon_2_0(feature) {
+            switch(String(feature.properties['tindakan'])) {
+                case 'PENEBANGAN POHON':
+                    return {
+                pane: 'pane_pohon_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(196,52,49,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'PERABASAN POHON':
+                    return {
+                pane: 'pane_pohon_2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(50,212,44,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_pohon_2');
+        map.getPane('pane_pohon_2').style.zIndex = 402;
+        map.getPane('pane_pohon_2').style['mix-blend-mode'] = 'normal';
+        var layer_pohon_2 = new L.geoJson(json_pohon_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_pohon_2',
+            layerName: 'layer_pohon_2',
+            pane: 'pane_pohon_2',
+            onEachFeature: pop_pohon_2,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_pohon_2_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_pohon_2);
+        map.addLayer(layer_pohon_2);
+        function pop_pohon_connections_3(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                    if (typeof layer.closePopup == 'function') {
+                        layer.closePopup();
+                    } else {
+                        layer.eachLayer(function(feature){
+                            feature.closePopup()
+                        });
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_pohon</th>\
+                        <td>' + (feature.properties['id_pohon'] !== null ? autolinker.link(String(feature.properties['id_pohon']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">section</th>\
+                        <td>' + (feature.properties['section'] !== null ? autolinker.link(String(feature.properties['section']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">dieksekusi_oleh</th>\
+                        <td>' + (feature.properties['dieksekusi_oleh'] !== null ? autolinker.link(String(feature.properties['dieksekusi_oleh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">ulp</th>\
+                        <td>' + (feature.properties['ulp'] !== null ? autolinker.link(String(feature.properties['ulp']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">penyulang</th>\
+                        <td>' + (feature.properties['penyulang'] !== null ? autolinker.link(String(feature.properties['penyulang']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tanggal_eksekusi</th>\
+                        <td>' + (feature.properties['tanggal_eksekusi'] !== null ? autolinker.link(String(feature.properties['tanggal_eksekusi']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">id_from</th>\
+                        <td>' + (feature.properties['id_from'] !== null ? autolinker.link(String(feature.properties['id_from']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">id_to</th>\
+                        <td>' + (feature.properties['id_to'] !== null ? autolinker.link(String(feature.properties['id_to']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['last_hash'] !== null ? autolinker.link(String(feature.properties['last_hash']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">jumlah_pohon</th>\
+                        <td>' + (feature.properties['jumlah_pohon'] !== null ? autolinker.link(String(feature.properties['jumlah_pohon']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">pjg_jalur</th>\
+                        <td>' + (feature.properties['pjg_jalur'] !== null ? autolinker.link(String(feature.properties['pjg_jalur']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_pohon_connections_3_0(feature) {
+            switch(String(feature.properties['penyulang'])) {
+                case 'ADYAKSA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(29,206,200,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'AKKARENA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(208,82,210,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'ALAUDDIN':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(81,217,235,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'ANTANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(95,216,107,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'ASABRI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(124,194,220,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'ATMAJAYA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(198,121,214,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'BAROMBONG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(214,110,18,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'BARUGA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(213,123,95,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'BIRING BILAYYA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(119,220,60,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'BLPP':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(47,218,53,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'BONTOMANAI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(126,204,66,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'CHENG HO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(229,92,115,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'CHENGHO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(137,78,239,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'CPI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(211,53,103,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'DENPASAR':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(88,92,224,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'DG TATA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(220,41,125,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'EXPRESS BILI-BILI 1 & 2':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(96,67,211,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'GALESONG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(66,220,28,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'GHSM':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(118,200,178,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'GMTDC':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(119,27,206,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'GONTANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(32,235,211,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'GTC':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(207,93,45,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'HARTAKO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(215,168,94,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'HERTASNING BARU':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(116,50,201,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'IKIP':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(38,28,229,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'IPDN':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(235,185,127,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'JBD':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(222,222,50,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'JEBAR':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(202,119,119,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'KALEGOWA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(199,34,217,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'KAMPILI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(95,53,203,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'KASSI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(210,19,95,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'KODAM':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(117,128,224,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'LANNA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(230,220,115,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'LATANETE':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(231,38,160,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'LENGKESE':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(237,176,138,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'MALEWANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(112,236,240,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'MALLENGKERI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(136,228,196,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'MAWANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(240,86,219,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'MONGINSIDI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(86,126,235,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'MONGINSIDI BARU':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(223,74,63,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'P. BIRING BILAYYA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(211,69,202,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'P. INHUTANI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(233,201,132,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'P. MARKISA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(55,210,31,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'P. PARANGLOE':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(46,225,79,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'P. TINGGIMONCONG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(50,103,209,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PABAENG BAENG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(66,220,143,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PABAENG-BAENG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(64,187,218,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PABRIK GULA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(193,127,215,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PACCELLEKANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(211,86,184,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PADI VALLEY':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(173,52,233,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PAJALAU':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(54,236,200,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PAKATTO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(223,89,66,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PALLANGGA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(54,140,206,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PALLEKO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(134,122,210,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PARAMBANUA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(39,227,117,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PARANGBANOA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(231,63,77,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PAROPO':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(156,40,233,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PENGAYOMAN':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(137,153,229,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'PERUMNAS':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(185,214,18,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'RACING':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(99,152,227,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'RAPPOCINI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(236,76,164,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'RINDAM':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(217,196,77,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'RINRA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(104,237,51,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'RRI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(87,218,80,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'SALEMBA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(200,214,44,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'SAMATA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(206,76,106,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'SOMBAOPU':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(134,216,46,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'SPMA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(165,206,30,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'TAMARUNANG':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(222,174,17,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'TANJUNG ALYA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(17,147,217,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'TANJUNG BUNGA 2':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(159,219,29,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'TEGAL':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(87,223,133,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'TODDOPULI':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(50,138,226,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'UNM':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(125,236,188,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'VETERAN':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(63,209,102,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'YAPIKA':
+                    return {
+                pane: 'pane_pohon_connections_3',
+                opacity: 1,
+                color: 'rgba(225,24,165,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 1.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_pohon_connections_3');
+        map.getPane('pane_pohon_connections_3').style.zIndex = 403;
+        map.getPane('pane_pohon_connections_3').style['mix-blend-mode'] = 'normal';
+        var layer_pohon_connections_3 = new L.geoJson(json_pohon_connections_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_pohon_connections_3',
+            layerName: 'layer_pohon_connections_3',
+            pane: 'pane_pohon_connections_3',
+            onEachFeature: pop_pohon_connections_3,
+            style: style_pohon_connections_3_0,
+        });
+        bounds_group.addLayer(layer_pohon_connections_3);
+        map.addLayer(layer_pohon_connections_3);
+        var overlaysTree = [
+            {label: 'pohon_connections<br /><table><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_ADYAKSA0.png" /></td><td>ADYAKSA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_AKKARENA1.png" /></td><td>AKKARENA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_ALAUDDIN2.png" /></td><td>ALAUDDIN</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_ANTANG3.png" /></td><td>ANTANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_ASABRI4.png" /></td><td>ASABRI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_ATMAJAYA5.png" /></td><td>ATMAJAYA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_BAROMBONG6.png" /></td><td>BAROMBONG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_BARUGA7.png" /></td><td>BARUGA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_BIRINGBILAYYA8.png" /></td><td>BIRING BILAYYA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_BLPP9.png" /></td><td>BLPP</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_BONTOMANAI10.png" /></td><td>BONTOMANAI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_CHENGHO11.png" /></td><td>CHENG HO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_CHENGHO12.png" /></td><td>CHENGHO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_CPI13.png" /></td><td>CPI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_DENPASAR14.png" /></td><td>DENPASAR</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_DGTATA15.png" /></td><td>DG TATA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_EXPRESSBILIBILI1216.png" /></td><td>EXPRESS BILI-BILI 1 & 2</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_GALESONG17.png" /></td><td>GALESONG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_GHSM18.png" /></td><td>GHSM</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_GMTDC19.png" /></td><td>GMTDC</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_GONTANG20.png" /></td><td>GONTANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_GTC21.png" /></td><td>GTC</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_HARTAKO22.png" /></td><td>HARTAKO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_HERTASNINGBARU23.png" /></td><td>HERTASNING BARU</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_IKIP24.png" /></td><td>IKIP</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_IPDN25.png" /></td><td>IPDN</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_JBD26.png" /></td><td>JBD</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_JEBAR27.png" /></td><td>JEBAR</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_KALEGOWA28.png" /></td><td>KALEGOWA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_KAMPILI29.png" /></td><td>KAMPILI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_KASSI30.png" /></td><td>KASSI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_KODAM31.png" /></td><td>KODAM</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_LANNA32.png" /></td><td>LANNA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_LATANETE33.png" /></td><td>LATANETE</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_LENGKESE34.png" /></td><td>LENGKESE</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_MALEWANG35.png" /></td><td>MALEWANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_MALLENGKERI36.png" /></td><td>MALLENGKERI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_MAWANG37.png" /></td><td>MAWANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_MONGINSIDI38.png" /></td><td>MONGINSIDI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_MONGINSIDIBARU39.png" /></td><td>MONGINSIDI BARU</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PBIRINGBILAYYA40.png" /></td><td>P. BIRING BILAYYA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PINHUTANI41.png" /></td><td>P. INHUTANI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PMARKISA42.png" /></td><td>P. MARKISA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PPARANGLOE43.png" /></td><td>P. PARANGLOE</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PTINGGIMONCONG44.png" /></td><td>P. TINGGIMONCONG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PABAENGBAENG45.png" /></td><td>PABAENG BAENG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PABAENGBAENG46.png" /></td><td>PABAENG-BAENG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PABRIKGULA47.png" /></td><td>PABRIK GULA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PACCELLEKANG48.png" /></td><td>PACCELLEKANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PADIVALLEY49.png" /></td><td>PADI VALLEY</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PAJALAU50.png" /></td><td>PAJALAU</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PAKATTO51.png" /></td><td>PAKATTO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PALLANGGA52.png" /></td><td>PALLANGGA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PALLEKO53.png" /></td><td>PALLEKO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PARAMBANUA54.png" /></td><td>PARAMBANUA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PARANGBANOA55.png" /></td><td>PARANGBANOA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PAROPO56.png" /></td><td>PAROPO</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PENGAYOMAN57.png" /></td><td>PENGAYOMAN</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_PERUMNAS58.png" /></td><td>PERUMNAS</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_RACING59.png" /></td><td>RACING</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_RAPPOCINI60.png" /></td><td>RAPPOCINI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_RINDAM61.png" /></td><td>RINDAM</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_RINRA62.png" /></td><td>RINRA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_RRI63.png" /></td><td>RRI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_SALEMBA64.png" /></td><td>SALEMBA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_SAMATA65.png" /></td><td>SAMATA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_SOMBAOPU66.png" /></td><td>SOMBAOPU</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_SPMA67.png" /></td><td>SPMA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_TAMARUNANG68.png" /></td><td>TAMARUNANG</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_TANJUNGALYA69.png" /></td><td>TANJUNG ALYA</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_TANJUNGBUNGA270.png" /></td><td>TANJUNG BUNGA 2</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_TEGAL71.png" /></td><td>TEGAL</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_TODDOPULI72.png" /></td><td>TODDOPULI</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_UNM73.png" /></td><td>UNM</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_VETERAN74.png" /></td><td>VETERAN</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_connections_3_YAPIKA75.png" /></td><td>YAPIKA</td></tr></table>', layer: layer_pohon_connections_3},
+            {label: 'pohon<br /><table><tr><td style="text-align: center;"><img src="legend/pohon_2_PENEBANGANPOHON0.png" /></td><td>PENEBANGAN POHON</td></tr><tr><td style="text-align: center;"><img src="legend/pohon_2_PERABASANPOHON1.png" /></td><td>PERABASAN POHON</td></tr></table>', layer: layer_pohon_2},
+            {label: "Carto Voyager Labels", layer: layer_CartoVoyagerLabels_1},
+            {label: "Voyager [no labels] (retina)", layer: layer_Voyagernolabelsretina_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        map.addControl(new L.Control.Search({
+            layer: layer_pohon_2,
+            initial: false,
+            hideMarkerOnCollapse: true,
+            propertyName: 'tanggal_eksekusi'}));
+        if (typeof url === 'undefined') {
+            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+        } else {
+            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+        }
+        var mapDiv = document.getElementById('map');
+        var row = document.createElement('div');
+        row.className="row";
+        row.id="all";
+        row.style.height = "100%";
+        var col1 = document.createElement('div');
+        col1.className="col9";
+        col1.id = "mapWindow";
+        col1.style.height = "99%";
+        col1.style.width = "80%";
+        col1.style.display = "inline-block";
+        var col2 = document.createElement('div');
+        col2.className="col3";
+        col2.id = "menu";
+        col2.style.display = "inline-block";
+        mapDiv.parentNode.insertBefore(row, mapDiv);
+        document.getElementById("all").appendChild(col1);
+        document.getElementById("all").appendChild(col2);
+        col1.appendChild(mapDiv)
+        var Filters = {"section": "str"};
+        function filterFunc() {
+          map.eachLayer(function(lyr){
+          if ("options" in lyr && "dataVar" in lyr["options"]){
+            features = this[lyr["options"]["dataVar"]].features.slice(0);
+            try{
+              for (key in Filters){
+                keyS = key.replace(/[^a-zA-Z0-9_]/g, "")
+                if (Filters[key] == "str" || Filters[key] == "bool"){
+                  var selection = [];
+                  var options = document.getElementById("sel_" + keyS).options
+                  for (var i=0; i < options.length; i++) {
+                    if (options[i].selected) selection.push(options[i].value);
+                  }
+                    try{
+                      if (key in features[0].properties){
+                        for (i = features.length - 1;
+                          i >= 0; --i){
+                          if (selection.indexOf(
+                          features[i].properties[key])<0
+                          && selection.length>0) {
+                          features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                  }
+                }
+                if (Filters[key] == "int"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (parseInt(features[i].properties[key])
+                          < sliderVals[0]
+                          || parseInt(features[i].properties[key])
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "real"){
+                  sliderVals =  document.getElementById(
+                    "div_" + keyS).noUiSlider.get();
+                  try{
+                    if (key in features[0].properties){
+                    for (i = features.length - 1; i >= 0; --i){
+                      if (features[i].properties[key]
+                          < sliderVals[0]
+                          || features[i].properties[key]
+                          > sliderVals[1]){
+                            features.splice(i,1);
+                          }
+                        }
+                      }
+                    } catch(err){
+                    }
+                  }
+                if (Filters[key] == "date"
+                  || Filters[key] == "datetime"
+                  || Filters[key] == "time"){
+                  try{
+                    if (key in features[0].properties){
+                      HTMLkey = key.replace(/[&\/\\#,+()$~%.'":*?<>{} ]/g, '');
+                      startdate = document.getElementById("dat_" +
+                        HTMLkey + "_date1").value.replace(" ", "T");
+                      enddate = document.getElementById("dat_" +
+                        HTMLkey + "_date2").value.replace(" ", "T");
+                      for (i = features.length - 1; i >= 0; --i){
+                        if (features[i].properties[key] < startdate
+                          || features[i].properties[key] > enddate){
+                          features.splice(i,1);
+                        }
+                      }
+                    }
+                  } catch(err){
+                  }
+                }
+              }
+            } catch(err){
+            }
+          this[lyr["options"]["layerName"]].clearLayers();
+          this[lyr["options"]["layerName"]].addData(features);
+          }
+          })
+        }
+            document.getElementById("menu").appendChild(
+                document.createElement("div"));
+            var div_section = document.createElement('div');
+            div_section.id = "div_section";
+            div_section.className= "filterselect";
+            document.getElementById("menu").appendChild(div_section);
+            sel_section = document.createElement('select');
+            sel_section.multiple = true;
+            sel_section.size = 10;
+            sel_section.id = "sel_section";
+            var section_options_str = "<option value='' unselected></option>";
+            sel_section.onchange = function(){filterFunc()};
+            section_options_str  += '<option value="3 WAY MARICAYA- GH UJBA">3 WAY MARICAYA- GH UJBA</option>';
+            section_options_str  += '<option value="3WAY BALANGPUNIA - LBS KOMAD DAN LBS PEO">3WAY BALANGPUNIA - LBS KOMAD DAN LBS PEO</option>';
+            section_options_str  += '<option value="3WAY BALANGPUNIA - LBS MANGEMPANG">3WAY BALANGPUNIA - LBS MANGEMPANG</option>';
+            section_options_str  += '<option value="3WAY KOCCIKANG - LBS BOLANGI">3WAY KOCCIKANG - LBS BOLANGI</option>';
+            section_options_str  += '<option value="DCC_GORO - DCC_LAPOASE - DCC_IKIP">DCC_GORO - DCC_LAPOASE - DCC_IKIP</option>';
+            section_options_str  += '<option value="DCC_KANTOR CAMAT - DCC_TRIBUN - DCC_BUDI LUHUR">DCC_KANTOR CAMAT - DCC_TRIBUN - DCC_BUDI LUHUR</option>';
+            section_options_str  += '<option value="DCC_RAPPOCINI - DCC_CILALLANG - DCC_RS ST. KHADIJA - DCC_MARICAYYA">DCC_RAPPOCINI - DCC_CILALLANG - DCC_RS ST. KHADIJA - DCC_MARICAYYA</option>';
+            section_options_str  += '<option value="DS ARAH PERUM LAVANYA - UJUNG JARING">DS ARAH PERUM LAVANYA - UJUNG JARING</option>';
+            section_options_str  += '<option value="DS HARTONO HORAS - FCO JARING KOSTRAD DAN FCO JARING PT AWENG">DS HARTONO HORAS - FCO JARING KOSTRAD DAN FCO JARING PT AWENG</option>';
+            section_options_str  += '<option value="DS HOMEBASE - FCO JARING TEKKO TANRU DAN FCO JARING BALANGPAPA">DS HOMEBASE - FCO JARING TEKKO TANRU DAN FCO JARING BALANGPAPA</option>';
+            section_options_str  += '<option value="EXIM KALASERENA - REC KALASERENA">EXIM KALASERENA - REC KALASERENA</option>';
+            section_options_str  += '<option value="FCO ALANO - UJUNG">FCO ALANO - UJUNG</option>';
+            section_options_str  += '<option value="FCO ALUKEKE - UJUNG">FCO ALUKEKE - UJUNG</option>';
+            section_options_str  += '<option value="FCO ASANA - UJUNG">FCO ASANA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BAHOTURUNGANG - UJUNG">FCO BAHOTURUNGANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BAJENG - FCO PDAM BAJENG">FCO BAJENG - FCO PDAM BAJENG</option>';
+            section_options_str  += '<option value="FCO BALABURU - UJUNG">FCO BALABURU - UJUNG</option>';
+            section_options_str  += '<option value="FCO BALANG - UJUNG JARING">FCO BALANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO BALANG BUKI - UJUNG">FCO BALANG BUKI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BALANGA - UJUNG">FCO BALANGA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BALITNAK - UJUNG">FCO BALITNAK - UJUNG</option>';
+            section_options_str  += '<option value="FCO BALLA LOMPOA - UJUNG">FCO BALLA LOMPOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BALLO - UJUNG">FCO BALLO - UJUNG</option>';
+            section_options_str  += '<option value="FCO BARANA -UJUNG">FCO BARANA -UJUNG</option>';
+            section_options_str  += '<option value="FCO BATE-BATE - FCO PATENE">FCO BATE-BATE - FCO PATENE</option>';
+            section_options_str  += '<option value="FCO BATEGULUNG - UJUNG">FCO BATEGULUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BATULAPISI DALAM - FCO TASSALA">FCO BATULAPISI DALAM - FCO TASSALA</option>';
+            section_options_str  += '<option value="FCO BEBA - UJUNG">FCO BEBA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BENGO - UJUNG">FCO BENGO - UJUNG</option>';
+            section_options_str  += '<option value="FCO BENTANG - UJUNG">FCO BENTANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BIKOKORO - FCO PATUKU">FCO BIKOKORO - FCO PATUKU</option>';
+            section_options_str  += '<option value="FCO BILANGRENGI - UJUNG">FCO BILANGRENGI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BILASANGI - UJUNG">FCO BILASANGI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BILONGA - UJUNG">FCO BILONGA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BIRORO - UJUNG">FCO BIRORO - UJUNG</option>';
+            section_options_str  += '<option value="FCO BISSOLORO - FCO MAMMESO">FCO BISSOLORO - FCO MAMMESO</option>';
+            section_options_str  += '<option value="FCO BOCCI - FCO LEMBANG TEKO">FCO BOCCI - FCO LEMBANG TEKO</option>';
+            section_options_str  += '<option value="FCO BOLAROMANG - UJUNG">FCO BOLAROMANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONG - UJUNG">FCO BONG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONGKI - UJUNG">FCO BONGKI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTO BADDO TINDANG - UJUNG">FCO BONTO BADDO TINDANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTO KANANG - UJUNG">FCO BONTO KANANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTO LEBANG - UJUNG">FCO BONTO LEBANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTO TANGNGA - FCO BATE-BATE">FCO BONTO TANGNGA - FCO BATE-BATE</option>';
+            section_options_str  += '<option value="FCO BONTOA - UJUNG">FCO BONTOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTOKADATTO - UJUNG">FCO BONTOKADATTO - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTOKASSI - UJUNG JARING">FCO BONTOKASSI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO BONTOKURA - UJUNG RAPPOALA">FCO BONTOKURA - UJUNG RAPPOALA</option>';
+            section_options_str  += '<option value="FCO BONTOLANGKASA - UJUNG">FCO BONTOLANGKASA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTOMAERO - UJUNG">FCO BONTOMAERO - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTOMANAI - FCO ERELEMBANG">FCO BONTOMANAI - FCO ERELEMBANG</option>';
+            section_options_str  += '<option value="FCO BONTOMANAI - UJUNG">FCO BONTOMANAI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BONTOTANGA - UJUNG">FCO BONTOTANGA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BORIMATANGKASA - UJUNG">FCO BORIMATANGKASA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BORONGBODDI - UJUNG">FCO BORONGBODDI - UJUNG</option>';
+            section_options_str  += '<option value="FCO BORONGRAPPOA - UJUNG">FCO BORONGRAPPOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO BOTONG - UJUNG">FCO BOTONG - UJUNG</option>';
+            section_options_str  += '<option value="FCO BULOGADING - UJUNG">FCO BULOGADING - UJUNG</option>';
+            section_options_str  += '<option value="FCO BUMI PALLANGGA MAS 1 - UJUNG JARING">FCO BUMI PALLANGGA MAS 1 - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO BUTTATOA - UJUNG">FCO BUTTATOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO CINI AYO - UJUNG">FCO CINI AYO - UJUNG</option>';
+            section_options_str  += '<option value="FCO DEPAN KANTOR LENGKESE - UJUNG JARING">FCO DEPAN KANTOR LENGKESE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO DOANG- UJUNG">FCO DOANG- UJUNG</option>';
+            section_options_str  += '<option value="FCO ERELEMBANG - FCO MATTEKO">FCO ERELEMBANG - FCO MATTEKO</option>';
+            section_options_str  += '<option value="FCO FLORISA TANETEA - UJUNG">FCO FLORISA TANETEA - UJUNG</option>';
+            section_options_str  += '<option value="FCO GALETUNG">FCO GALETUNG</option>';
+            section_options_str  += '<option value="FCO GANTARANG - FCO JALLEKO">FCO GANTARANG - FCO JALLEKO</option>';
+            section_options_str  += '<option value="FCO GENTUNGAN - UJUNG">FCO GENTUNGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO GOLDEN BAJENG - UJUNG">FCO GOLDEN BAJENG - UJUNG</option>';
+            section_options_str  += '<option value="FCO JALLEKO UJUNG">FCO JALLEKO UJUNG</option>';
+            section_options_str  += '<option value="FCO JAMBU KACCIA - UJUNG">FCO JAMBU KACCIA - UJUNG</option>';
+            section_options_str  += '<option value="FCO JANNAYA SENGKA - UJUNG">FCO JANNAYA SENGKA - UJUNG</option>';
+            section_options_str  += '<option value="FCO JARING AMALIYAH RESIDANCE - UJUNG JARING">FCO JARING AMALIYAH RESIDANCE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ANAGOWA LAND - UJUNG JARING">FCO JARING ANAGOWA LAND - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BALANGPAPA - FCO JARING KAMPUNG SALEMBA">FCO JARING BALANGPAPA - FCO JARING KAMPUNG SALEMBA</option>';
+            section_options_str  += '<option value="FCO JARING BALLA PANGKABINANGA - UJUNG JARING">FCO JARING BALLA PANGKABINANGA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BANGKALA PATTALLASSANG - UJUNG JARING">FCO JARING BANGKALA PATTALLASSANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BERDIKARI - UJUNG JARING">FCO JARING BERDIKARI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BOLLANGI - UJUNG JARING">FCO JARING BOLLANGI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BONEWA ESTATE - UJUNG JARING">FCO JARING BONEWA ESTATE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BONTOMANAI - UJUNG JARING">FCO JARING BONTOMANAI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BORONG KALUKU - FCO JARING BORONG BULO">FCO JARING BORONG KALUKU - FCO JARING BORONG BULO</option>';
+            section_options_str  += '<option value="FCO JARING BORONG SAPIRI - UJUNG JARING">FCO JARING BORONG SAPIRI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN ANAGOWA - UJUNG JARING">FCO JARING BTN ANAGOWA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN AURA PERMAI - UJUNG JARING">FCO JARING BTN AURA PERMAI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN BUMI BATARA GOWA - UJUNG JARING">FCO JARING BTN BUMI BATARA GOWA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN GRAHA KALEGOWA - UJUNG JARING">FCO JARING BTN GRAHA KALEGOWA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN HASRI BAROMBONG - UJUNG JARING">FCO JARING BTN HASRI BAROMBONG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN NUKI DWI KARYA - UJUNG JARING">FCO JARING BTN NUKI DWI KARYA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN PELITA ASRI - UJUNG JARING">FCO JARING BTN PELITA ASRI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN SUKMA BUMI TAMARUNANG - UJUNG JARING">FCO JARING BTN SUKMA BUMI TAMARUNANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN TAMAN PANCIRO INDAH - UJUNG JARING">FCO JARING BTN TAMAN PANCIRO INDAH - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BTN TAMARUNANG - UJUNG JARING">FCO JARING BTN TAMARUNANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUKIT BAGUS BERSAMA - UJUNG JARING">FCO JARING BUKIT BAGUS BERSAMA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUKIT INDAH PATALASSANG - UJUNG JARING">FCO JARING BUKIT INDAH PATALASSANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUMI AROEPALA - UJUNG JARING">FCO JARING BUMI AROEPALA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUMI BATARA MAWANG - UJUNG JARING">FCO JARING BUMI BATARA MAWANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUMI SUMBAOPU - UJUNG JARING">FCO JARING BUMI SUMBAOPU - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING BUNGA EJAYYA - UJUNG JARING">FCO JARING BUNGA EJAYYA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING CAKRA HIDAYAT 2 - UJUNG JARING">FCO JARING CAKRA HIDAYAT 2 - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING CLUSTER MAGNOLIA - UJUNG JARING">FCO JARING CLUSTER MAGNOLIA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING DEPAN BOGARA - UJUNG JARING">FCO JARING DEPAN BOGARA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GOWA SARAN INDAH - UJUNG JARING">FCO JARING GOWA SARAN INDAH - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GRAHA SATELIT - UJUNG JARING">FCO JARING GRAHA SATELIT - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GRAND SULAWESI - UJUNG JARING">FCO JARING GRAND SULAWESI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GRIYA ASRI SAKINAH - UJUNG JARING">FCO JARING GRIYA ASRI SAKINAH - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GRIYA DARUSSALAM - UJUNG JARING">FCO JARING GRIYA DARUSSALAM - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING GRIYA PERSADA BAROMBONG - UJUNG JARING">FCO JARING GRIYA PERSADA BAROMBONG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING HARTACU SUMBARRANG - UJUNG JARING">FCO JARING HARTACU SUMBARRANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING JAPING - UJUNG JARING">FCO JARING JAPING - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING JE&apos;NECIKNONG - UJUNG JARING">FCO JARING JE&apos;NECIKNONG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING JE&apos;NEMADINGING KAMPILI - UJUNG JARING">FCO JARING JE&apos;NEMADINGING KAMPILI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING JEMABTAN 2 - UJUNG JARING">FCO JARING JEMABTAN 2 - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG LETTE - UJUNG JARING">FCO JARING KAMPUNG LETTE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG MALAKAYA">FCO JARING KAMPUNG MALAKAYA</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG PARANG - UJUNG JARING">FCO JARING KAMPUNG PARANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG PARAPA - UJUNG JARING">FCO JARING KAMPUNG PARAPA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG RAJA-RAJA - UJUNG JARING">FCO JARING KAMPUNG RAJA-RAJA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAMPUNG SALEMBA - UJUNG JARING">FCO JARING KAMPUNG SALEMBA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KAWASAN RIVER VIEW BAROMBONG - UJUNG JARING">FCO JARING KAWASAN RIVER VIEW BAROMBONG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KOLAM MARIO - UJUNG JARING">FCO JARING KOLAM MARIO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KOMP KODAM KATANGKA - UJUNG JARING">FCO JARING KOMP KODAM KATANGKA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING KOSTRAD - UJUNG JARING">FCO JARING KOSTRAD - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING LEMBAGA - UJUNG JARING">FCO JARING LEMBAGA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING MALA&apos;LANG - UJUNG JARING">FCO JARING MALA&apos;LANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING MANYIOI - UJUNG JARING">FCO JARING MANYIOI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING MONCONG TANAH - UJUNG JARING">FCO JARING MONCONG TANAH - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING MONCONG-MONCONG - FCO JARING NATAM PATTALLASSANG">FCO JARING MONCONG-MONCONG - FCO JARING NATAM PATTALLASSANG</option>';
+            section_options_str  += '<option value="FCO JARING NATAM PATTALLASSANG - UJUNG JARING">FCO JARING NATAM PATTALLASSANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PACCELLEKANG - UJUNG JARING">FCO JARING PACCELLEKANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PAKKABBA - UJUNG JARING">FCO JARING PAKKABBA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PAKU - UJUNG JARING">FCO JARING PAKU - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PALACCINI - UJUNG JARING">FCO JARING PALACCINI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PALLANGISENG - UJUNG JARING">FCO JARING PALLANGISENG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PALLEWAGAU - UJUNG JARING">FCO JARING PALLEWAGAU - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PARANGBO&apos;BO - UJUNG JARING">FCO JARING PARANGBO&apos;BO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PATTIRO HILLS PATTALLASSANG - UJUNG JARING">FCO JARING PATTIRO HILLS PATTALLASSANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUM BILAYYA - UJUNG JARING">FCO JARING PERUM BILAYYA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUM CENDANA - UJUNG JARING">FCO JARING PERUM CENDANA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUM FAKULTAS TEKNIK UNHAS - UJUNG JARING">FCO JARING PERUM FAKULTAS TEKNIK UNHAS - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUM GRIYA KENCANA PAKATTO - UJUNG JARING">FCO JARING PERUM GRIYA KENCANA PAKATTO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUM HASRI BAROMBONG - UJUNG JARING">FCO JARING PERUM HASRI BAROMBONG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PERUMAHAN R2 - UJUNG JARING">FCO JARING PERUMAHAN R2 - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PESONA BAROMBONG INDAH - JARING">FCO JARING PESONA BAROMBONG INDAH - JARING</option>';
+            section_options_str  += '<option value="FCO JARING PT AWENG - FCO JARING RAFANIF FARM">FCO JARING PT AWENG - FCO JARING RAFANIF FARM</option>';
+            section_options_str  += '<option value="FCO JARING PT BELAWA SATWA - UJUNG JARING">FCO JARING PT BELAWA SATWA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PT KALIMASTIM - UJUNG JARING">FCO JARING PT KALIMASTIM - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PURI PALLANGGA MAS 2 - UJUNG JARING">FCO JARING PURI PALLANGGA MAS 2 - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING PUTRI TUNGGAL REGENCY - UJUNG JARING">FCO JARING PUTRI TUNGGAL REGENCY - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING RAFANIF FARM - UJUNG JARING">FCO JARING RAFANIF FARM - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ROMANG TANGGAYYA - UJUNG JARING">FCO JARING ROMANG TANGGAYYA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ROYAL KANJILO - UJUNG JARING">FCO JARING ROYAL KANJILO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ROYAL MAS BADDO-BADDO - UJUNG JARING">FCO JARING ROYAL MAS BADDO-BADDO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ROYAL SPRING - UJUNG JARING">FCO JARING ROYAL SPRING - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING SANRANGAN - UJUNG JARING">FCO JARING SANRANGAN - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING SERO - UJUNG JARING">FCO JARING SERO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING SMK GRAFIKA - UJUNG JARING">FCO JARING SMK GRAFIKA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING SOLTHANA RESIDANCE - UJUNG JARING">FCO JARING SOLTHANA RESIDANCE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING SUMANNA - FCO JARING MANYINGARRI (TAKALAR)">FCO JARING SUMANNA - FCO JARING MANYINGARRI (TAKALAR)</option>';
+            section_options_str  += '<option value="FCO JARING TAMANGAPA ROYAL - UJUNG JARING">FCO JARING TAMANGAPA ROYAL - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TANAH KARANG - UJUNG JARING">FCO JARING TANAH KARANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TANJUNG ALYA REGENCY - UJUNG JARING">FCO JARING TANJUNG ALYA REGENCY - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TEAMATE - UJUNG JARING">FCO JARING TEAMATE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TEKKO TANRU - UJUNG JARING">FCO JARING TEKKO TANRU - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING THE MONTAIN VILLAGE - UJUNG JARING">FCO JARING THE MONTAIN VILLAGE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TPI - UJUNG JARING">FCO JARING TPI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING TRI STAR MANDIRI - UJUNG JARING">FCO JARING TRI STAR MANDIRI - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING UJUNG BULO - UJUNG JARING">FCO JARING UJUNG BULO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ULU JE&apos;NE - UJUNG JARING">FCO JARING ULU JE&apos;NE - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING VETERAN BAKUNG - UJUNG JARING">FCO JARING VETERAN BAKUNG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING VILLA SAMATA SEJAHTERA - UJUNG JARING">FCO JARING VILLA SAMATA SEJAHTERA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JARING ZARINDAH GARDEN - UJUNG JARING">FCO JARING ZARINDAH GARDEN - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO JEMPANG - UJUNG">FCO JEMPANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO JENDRAL - UJUNG">FCO JENDRAL - UJUNG</option>';
+            section_options_str  += '<option value="FCO JENEMEIJA - UJUNG">FCO JENEMEIJA - UJUNG</option>';
+            section_options_str  += '<option value="FCO KABALOKANG - UJUNG">FCO KABALOKANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO KALAPO - UJUNG JARING">FCO KALAPO - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO KALEMANDALLE - UJUNG">FCO KALEMANDALLE - UJUNG</option>';
+            section_options_str  += '<option value="FCO KALUARRANG - UJUNG">FCO KALUARRANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO KAMMI - UJUNG">FCO KAMMI - UJUNG</option>';
+            section_options_str  += '<option value="FCO KAMPUNG BERU - UJUNG">FCO KAMPUNG BERU - UJUNG</option>';
+            section_options_str  += '<option value="FCO KAMPUNG DAENG - UJUNG">FCO KAMPUNG DAENG - UJUNG</option>';
+            section_options_str  += '<option value="FCO KAMPUNG PADEDE - FCO GENTUNGAN">FCO KAMPUNG PADEDE - FCO GENTUNGAN</option>';
+            section_options_str  += '<option value="FCO KANANGA - UJUNG">FCO KANANGA - UJUNG</option>';
+            section_options_str  += '<option value="FCO KARAENG TOJENG - UJUNG">FCO KARAENG TOJENG - UJUNG</option>';
+            section_options_str  += '<option value="FCO KARAMA - UJUNG">FCO KARAMA - UJUNG</option>';
+            section_options_str  += '<option value="FCO KARUNRUNG - FCO MANJALLING">FCO KARUNRUNG - FCO MANJALLING</option>';
+            section_options_str  += '<option value="FCO KPU - UJUNG">FCO KPU - UJUNG</option>';
+            section_options_str  += '<option value="FCO KUNJUNG - UJUNG">FCO KUNJUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO LAMANGKIA - UJUNG JARING">FCO LAMANGKIA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO LANGKOA - UJUNG">FCO LANGKOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO LANGKOWA - UJUNG">FCO LANGKOWA - UJUNG</option>';
+            section_options_str  += '<option value="FCO LANTABOKO - UJUNG">FCO LANTABOKO - UJUNG</option>';
+            section_options_str  += '<option value="FCO LANYARA - UJUNG">FCO LANYARA - UJUNG</option>';
+            section_options_str  += '<option value="FCO LATA - FCO KANANGA">FCO LATA - FCO KANANGA</option>';
+            section_options_str  += '<option value="FCO LEBBASA - UJUNG">FCO LEBBASA - UJUNG</option>';
+            section_options_str  += '<option value="FCO LEMBANG PANAI - UJUNG">FCO LEMBANG PANAI - UJUNG</option>';
+            section_options_str  += '<option value="FCO LEMBANG TEKO - FCO PALULUNG">FCO LEMBANG TEKO - FCO PALULUNG</option>';
+            section_options_str  += '<option value="FCO LEMOA - FCO JAMBU KACCIA - FCO ULU JANGAN">FCO LEMOA - FCO JAMBU KACCIA - FCO ULU JANGAN</option>';
+            section_options_str  += '<option value="FCO LIMBUA - UJUNG">FCO LIMBUA - UJUNG</option>';
+            section_options_str  += '<option value="FCO LONGKA - UJUNG">FCO LONGKA - UJUNG</option>';
+            section_options_str  += '<option value="FCO MACCINI BAJI MASSALONGKO - UJUNG">FCO MACCINI BAJI MASSALONGKO - UJUNG</option>';
+            section_options_str  += '<option value="FCO MACCINI KONDO - UJUNG">FCO MACCINI KONDO - UJUNG</option>';
+            section_options_str  += '<option value="FCO MACCINIBAJI - UJUNG">FCO MACCINIBAJI - UJUNG</option>';
+            section_options_str  += '<option value="FCO MALENGU - UJUNG">FCO MALENGU - UJUNG</option>';
+            section_options_str  += '<option value="FCO MAMMESO - UJUNG">FCO MAMMESO - UJUNG</option>';
+            section_options_str  += '<option value="FCO MANDALLE - UJUNG">FCO MANDALLE - UJUNG</option>';
+            section_options_str  += '<option value="FCO MANDENGENG - UJUNG">FCO MANDENGENG - UJUNG</option>';
+            section_options_str  += '<option value="FCO MANGINDARA - TRAFO MANGINDARA">FCO MANGINDARA - TRAFO MANGINDARA</option>';
+            section_options_str  += '<option value="FCO MANIMBAHOI - UJUNG">FCO MANIMBAHOI - UJUNG</option>';
+            section_options_str  += '<option value="FCO MANJALLING - FCO MACCINI KONDO">FCO MANJALLING - FCO MACCINI KONDO</option>';
+            section_options_str  += '<option value="FCO MANONGKOKI - UJUNG">FCO MANONGKOKI - UJUNG</option>';
+            section_options_str  += '<option value="FCO MANUJU - FCO PASSUAKKANG">FCO MANUJU - FCO PASSUAKKANG</option>';
+            section_options_str  += '<option value="FCO MANYAMPA - UJUNG">FCO MANYAMPA - UJUNG</option>';
+            section_options_str  += '<option value="FCO MAPUNG - UJUNG">FCO MAPUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO MARIO - FCO BONTO KANANG">FCO MARIO - FCO BONTO KANANG</option>';
+            section_options_str  += '<option value="FCO MASALE - UJUNG">FCO MASALE - UJUNG</option>';
+            section_options_str  += '<option value="FCO MATTEKO - UJUNG">FCO MATTEKO - UJUNG</option>';
+            section_options_str  += '<option value="FCO MATTONTONDARE - UJUNG">FCO MATTONTONDARE - UJUNG</option>';
+            section_options_str  += '<option value="FCO MONCONGAN - UJUNG">FCO MONCONGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO Manuju - FCO Panyikkokang">FCO Manuju - FCO Panyikkokang</option>';
+            section_options_str  += '<option value="FCO NAMBOA - UJUNG">FCO NAMBOA - UJUNG</option>';
+            section_options_str  += '<option value="FCO OMPOA - FCO BONTOTANGA">FCO OMPOA - FCO BONTOTANGA</option>';
+            section_options_str  += '<option value="FCO ONGKOWA -UJUNG">FCO ONGKOWA -UJUNG</option>';
+            section_options_str  += '<option value="FCO PABUDUKANG SALAJANGKI - UJUNG JTM KADUNDUNGAN">FCO PABUDUKANG SALAJANGKI - UJUNG JTM KADUNDUNGAN</option>';
+            section_options_str  += '<option value="FCO PAKKENG - UJUNG">FCO PAKKENG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAKKINGKINGAN - UJUNG">FCO PAKKINGKINGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAKKOLOMPO - UJUNG">FCO PAKKOLOMPO - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAKKOTANGAN - UJUNG">FCO PAKKOTANGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO PALEMPANG - UJUNG">FCO PALEMPANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PALLAPPASSANG - UJUNG">FCO PALLAPPASSANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PALOMPONG - UJUNG">FCO PALOMPONG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PALULUNG - UJUNG">FCO PALULUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PANAIKANG BONTOLERUNG - UJUNG">FCO PANAIKANG BONTOLERUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PANGKAJENE - UJUNG">FCO PANGKAJENE - UJUNG</option>';
+            section_options_str  += '<option value="FCO PANJARUNGAN - UJUNG">FCO PANJARUNGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO PANYIKKOKKANG - FCO TASSESE">FCO PANYIKKOKKANG - FCO TASSESE</option>';
+            section_options_str  += '<option value="FCO PAO - UJUNG">FCO PAO - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAPPA - UJUNG">FCO PAPPA - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAPPALUANG - UJUNG">FCO PAPPALUANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PAPPAREANG - UJUNG">FCO PAPPAREANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PARANGBUGISI - UJUNG">FCO PARANGBUGISI - UJUNG</option>';
+            section_options_str  += '<option value="FCO PARANGLOE TERPADU - FCO PATTUNG">FCO PARANGLOE TERPADU - FCO PATTUNG</option>';
+            section_options_str  += '<option value="FCO PARASANGAN BERU  - UJUNG">FCO PARASANGAN BERU  - UJUNG</option>';
+            section_options_str  += '<option value="FCO PASAR BONTOJAI - UJUNG">FCO PASAR BONTOJAI - UJUNG</option>';
+            section_options_str  += '<option value="FCO PATANI - UJUNG">FCO PATANI - UJUNG</option>';
+            section_options_str  += '<option value="FCO PATENE - FCO BENGO">FCO PATENE - FCO BENGO</option>';
+            section_options_str  += '<option value="FCO PATTIROANG - UJUNG">FCO PATTIROANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PATTUNG - UJUNG">FCO PATTUNG - UJUNG</option>';
+            section_options_str  += '<option value="FCO PATUKU - UJUNG">FCO PATUKU - UJUNG</option>';
+            section_options_str  += '<option value="FCO PERUM NUSA MAPALA - UJUNG JARING">FCO PERUM NUSA MAPALA - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO PESANTREN - FCO BONG">FCO PESANTREN - FCO BONG</option>';
+            section_options_str  += '<option value="FCO PUNGALLU - UJUNG">FCO PUNGALLU - UJUNG</option>';
+            section_options_str  += '<option value="FCO PUNTONDO - UJUNG">FCO PUNTONDO - UJUNG</option>';
+            section_options_str  += '<option value="FCO PUTEPALA - UJUNG">FCO PUTEPALA - UJUNG</option>';
+            section_options_str  += '<option value="FCO RAJAYA - UJUNG">FCO RAJAYA - UJUNG</option>';
+            section_options_str  += '<option value="FCO RANNALOE - UJUNG">FCO RANNALOE - UJUNG</option>';
+            section_options_str  += '<option value="FCO RITAYYA - UJUNG">FCO RITAYYA - UJUNG</option>';
+            section_options_str  += '<option value="FCO ROMANGBONE - UJUNG">FCO ROMANGBONE - UJUNG</option>';
+            section_options_str  += '<option value="FCO SABINTANG - UJUNG">FCO SABINTANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO SAMPULUNGAN - UJUNG">FCO SAMPULUNGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO SAWAKONG - UJUNG">FCO SAWAKONG - UJUNG</option>';
+            section_options_str  += '<option value="FCO SILEO - FCO PESANTREN HASANUDIN">FCO SILEO - FCO PESANTREN HASANUDIN</option>';
+            section_options_str  += '<option value="FCO SOREANG JIPANG - UJUNG">FCO SOREANG JIPANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO SUGITANGA - UJUNG">FCO SUGITANGA - UJUNG</option>';
+            section_options_str  += '<option value="FCO SUMBARRANG - UJUNG JARING">FCO SUMBARRANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO SUNGGUMANAI PANAIKANG - UJUNG">FCO SUNGGUMANAI PANAIKANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO TABINTINGGIA  - UJUNG">FCO TABINTINGGIA  - UJUNG</option>';
+            section_options_str  += '<option value="FCO TAIPANA ORANG - UJUNG">FCO TAIPANA ORANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO TALA TALA - FCO KARAENG TOJENG - PAPPALUANG - PR LAMBERE  - BALANG BOMBONG">FCO TALA TALA - FCO KARAENG TOJENG - PAPPALUANG - PR LAMBERE  - BALANG BOMBONG</option>';
+            section_options_str  += '<option value="FCO TALAKAUWE - UJUNG">FCO TALAKAUWE - UJUNG</option>';
+            section_options_str  += '<option value="FCO TAMACINNA - UJUNG">FCO TAMACINNA - UJUNG</option>';
+            section_options_str  += '<option value="FCO TAMASONGO - UJUNG">FCO TAMASONGO - UJUNG</option>';
+            section_options_str  += '<option value="FCO TANABANGKA - UJUNG">FCO TANABANGKA - UJUNG</option>';
+            section_options_str  += '<option value="FCO TANETE ROMANGLASA - UJUNG">FCO TANETE ROMANGLASA - UJUNG</option>';
+            section_options_str  += '<option value="FCO TANGKE BAJENG - FCO BORONGUNTI">FCO TANGKE BAJENG - FCO BORONGUNTI</option>';
+            section_options_str  += '<option value="FCO TASSALA - FCO MANROJAI">FCO TASSALA - FCO MANROJAI</option>';
+            section_options_str  += '<option value="FCO TASSESE - UJUNG">FCO TASSESE - UJUNG</option>';
+            section_options_str  += '<option value="FCO TELAGA - FCO PERUM GRAND ALIM RESIDANCE">FCO TELAGA - FCO PERUM GRAND ALIM RESIDANCE</option>';
+            section_options_str  += '<option value="FCO TIMPORONGAN - UJUNG JARING">FCO TIMPORONGAN - UJUNG JARING</option>';
+            section_options_str  += '<option value="FCO TODDOSILA - UJUNG">FCO TODDOSILA - UJUNG</option>';
+            section_options_str  += '<option value="FCO TONRO KOMBANG - UJUNG">FCO TONRO KOMBANG - UJUNG</option>';
+            section_options_str  += '<option value="FCO TUMBUH - UJUNG">FCO TUMBUH - UJUNG</option>';
+            section_options_str  += '<option value="FCO ULP TAKALAR - UJUNG">FCO ULP TAKALAR - UJUNG</option>';
+            section_options_str  += '<option value="FCO ULU JANGAN - UJUNG">FCO ULU JANGAN - UJUNG</option>';
+            section_options_str  += '<option value="FCO UWEYA - UJUNG">FCO UWEYA - UJUNG</option>';
+            section_options_str  += '<option value="FCO VETRAN - UJUNG">FCO VETRAN - UJUNG</option>';
+            section_options_str  += '<option value="FUSE SAVER BONTO JALLING - FCO JARING CAKRA HIDAYAT 2">FUSE SAVER BONTO JALLING - FCO JARING CAKRA HIDAYAT 2</option>';
+            section_options_str  += '<option value="FUSE SAVER KAMPUNG PARANG - UJUNG">FUSE SAVER KAMPUNG PARANG - UJUNG</option>';
+            section_options_str  += '<option value="GH AKKARENA - GH GTC">GH AKKARENA - GH GTC</option>';
+            section_options_str  += '<option value="GH GALESONG - LBS TAMADAMPENG">GH GALESONG - LBS TAMADAMPENG</option>';
+            section_options_str  += '<option value="GH GTC - GH TRANS - SECT KANTOR CAMAT">GH GTC - GH TRANS - SECT KANTOR CAMAT</option>';
+            section_options_str  += '<option value="GH KOLAM RENANG - GH TVRI">GH KOLAM RENANG - GH TVRI</option>';
+            section_options_str  += '<option value="GH MALINO OUT KOTA - LBS LOMBASSANG">GH MALINO OUT KOTA - LBS LOMBASSANG</option>';
+            section_options_str  += '<option value="GH MALINO OUT TAMAONA - LBS MANUAL PASAR MALINO">GH MALINO OUT TAMAONA - LBS MANUAL PASAR MALINO</option>';
+            section_options_str  += '<option value="GH PARIGI - LBS MANUAL BENTENG TINGGI">GH PARIGI - LBS MANUAL BENTENG TINGGI</option>';
+            section_options_str  += '<option value="GH SILOAM - SECT CENDRAWASIH 3 - GH KOLAM RENANG - SECT KASUARI">GH SILOAM - SECT CENDRAWASIH 3 - GH KOLAM RENANG - SECT KASUARI</option>';
+            section_options_str  += '<option value="GH UDIKLAT PLN - GH PDAM">GH UDIKLAT PLN - GH PDAM</option>';
+            section_options_str  += '<option value="GH UJBA - GH MALL RATU INDAH">GH UJBA - GH MALL RATU INDAH</option>';
+            section_options_str  += '<option value="GH UJBA - GH SAHID">GH UJBA - GH SAHID</option>';
+            section_options_str  += '<option value="GH UJBA - LBS 3WAY MERPATI - SECT RUMAH MAKAN PADANG">GH UJBA - LBS 3WAY MERPATI - SECT RUMAH MAKAN PADANG</option>';
+            section_options_str  += '<option value="GH_CCC - GH_SILOAM">GH_CCC - GH_SILOAM</option>';
+            section_options_str  += '<option value="GH_PHB - LBS 3WAY KAKATUA">GH_PHB - LBS 3WAY KAKATUA</option>';
+            section_options_str  += '<option value="JUR BASOI - LBS DEPAN KANTOR DAN LBS GAPENSI">JUR BASOI - LBS DEPAN KANTOR DAN LBS GAPENSI</option>';
+            section_options_str  += '<option value="JUR MALINO - LBS BATANG KALUKU">JUR MALINO - LBS BATANG KALUKU</option>';
+            section_options_str  += '<option value="JUR MANGASA - LBS PANDANG-PANDANG">JUR MANGASA - LBS PANDANG-PANDANG</option>';
+            section_options_str  += '<option value="LBS 3 WAY TAMAONA - LBS MANUAL CENGKONG">LBS 3 WAY TAMAONA - LBS MANUAL CENGKONG</option>';
+            section_options_str  += '<option value="LBS 3WAY PETTARANI - LBS POM BENSIN">LBS 3WAY PETTARANI - LBS POM BENSIN</option>';
+            section_options_str  += '<option value="LBS AENGTOA - REC BONTOMAJANNANG">LBS AENGTOA - REC BONTOMAJANNANG</option>';
+            section_options_str  += '<option value="LBS ANCE DG. NGOYO - LBS DG. SIRUA & LBS LASHARAN GARDEN">LBS ANCE DG. NGOYO - LBS DG. SIRUA & LBS LASHARAN GARDEN</option>';
+            section_options_str  += '<option value="LBS ANUGRAH - UJUNG & LBS PASAR TODDOPULI">LBS ANUGRAH - UJUNG & LBS PASAR TODDOPULI</option>';
+            section_options_str  += '<option value="LBS AROEPALA - GH GIANT, LBS MAKKAWARI DAN LBS PAO-PAO">LBS AROEPALA - GH GIANT, LBS MAKKAWARI DAN LBS PAO-PAO</option>';
+            section_options_str  += '<option value="LBS BALASUKA - FCO BOCCI">LBS BALASUKA - FCO BOCCI</option>';
+            section_options_str  += '<option value="LBS BANTINOTO - REC JENETALLASA">LBS BANTINOTO - REC JENETALLASA</option>';
+            section_options_str  += '<option value="LBS BONTO SAPA - LBS MANUAL BUKIT PARIGI">LBS BONTO SAPA - LBS MANUAL BUKIT PARIGI</option>';
+            section_options_str  += '<option value="LBS BONTOALA TAENG - REC TAMALALANG">LBS BONTOALA TAENG - REC TAMALALANG</option>';
+            section_options_str  += '<option value="LBS BONTOBIRAENG - FCO DARUMUNG">LBS BONTOBIRAENG - FCO DARUMUNG</option>';
+            section_options_str  += '<option value="LBS BONTOLOE LAMA - FCO BONTOKURA">LBS BONTOLOE LAMA - FCO BONTOKURA</option>';
+            section_options_str  += '<option value="LBS BONTORAMBA - LBS BENTANG">LBS BONTORAMBA - LBS BENTANG</option>';
+            section_options_str  += '<option value="LBS BORONG UNTIA - PASAR SUBUH DAN LBS KANJILO">LBS BORONG UNTIA - PASAR SUBUH DAN LBS KANJILO</option>';
+            section_options_str  += '<option value="LBS BULU BULU  - LBS MATTOANGING">LBS BULU BULU  - LBS MATTOANGING</option>';
+            section_options_str  += '<option value="LBS BULUBUMBUNG - LBS BULU BULU">LBS BULUBUMBUNG - LBS BULU BULU</option>';
+            section_options_str  += '<option value="LBS BUMI AROEPALA - LBS MODERN ESTATE">LBS BUMI AROEPALA - LBS MODERN ESTATE</option>';
+            section_options_str  += '<option value="LBS BURUNG-BURUNG - 3WAY KOCCIKANG">LBS BURUNG-BURUNG - 3WAY KOCCIKANG</option>';
+            section_options_str  += '<option value="LBS CLARO - LBS PGA">LBS CLARO - LBS PGA</option>';
+            section_options_str  += '<option value="LBS CLUB - LBS BOLANGI DAN LBS INDOSIAR">LBS CLUB - LBS BOLANGI DAN LBS INDOSIAR</option>';
+            section_options_str  += '<option value="LBS CONTINENT - LBS ADYAKSA BARU">LBS CONTINENT - LBS ADYAKSA BARU</option>';
+            section_options_str  += '<option value="LBS COTO SUNGGUH - REC HASANUDDIN DAN LBS DEPAN KANTOR">LBS COTO SUNGGUH - REC HASANUDDIN DAN LBS DEPAN KANTOR</option>';
+            section_options_str  += '<option value="LBS CV DEWI - LBS LASHARAN GARDEN, LBS ADYAKSA BARU & LBS RACING CENTER">LBS CV DEWI - LBS LASHARAN GARDEN, LBS ADYAKSA BARU & LBS RACING CENTER</option>';
+            section_options_str  += '<option value="LBS DANAU MAWANG - LBS MACANDA">LBS DANAU MAWANG - LBS MACANDA</option>';
+            section_options_str  += '<option value="LBS DENPASAR - LBS ANCE DG NGOYO & GH RAMAYANA">LBS DENPASAR - LBS ANCE DG NGOYO & GH RAMAYANA</option>';
+            section_options_str  += '<option value="LBS DG. SIRUA - UJUNG & LBS KAWASAKI">LBS DG. SIRUA - UJUNG & LBS KAWASAKI</option>';
+            section_options_str  += '<option value="LBS DIAZ - LBS PASAR PABAENG BAENG">LBS DIAZ - LBS PASAR PABAENG BAENG</option>';
+            section_options_str  += '<option value="LBS DPN KTR BONTOLOE - FCO LEMOA">LBS DPN KTR BONTOLOE - FCO LEMOA</option>';
+            section_options_str  += '<option value="LBS FLYOVER - LBS UNITED TRACTOR">LBS FLYOVER - LBS UNITED TRACTOR</option>';
+            section_options_str  += '<option value="LBS GORO - LBS IKIP & LBS LAPOASE">LBS GORO - LBS IKIP & LBS LAPOASE</option>';
+            section_options_str  += '<option value="LBS HAJI KALLA - LBS SYEKH YUSUF">LBS HAJI KALLA - LBS SYEKH YUSUF</option>';
+            section_options_str  += '<option value="LBS HASDIM - LBS BUKIT CAHAYA MANGGALA">LBS HASDIM - LBS BUKIT CAHAYA MANGGALA</option>';
+            section_options_str  += '<option value="LBS INHUTANI - LBS PEO">LBS INHUTANI - LBS PEO</option>';
+            section_options_str  += '<option value="LBS KAREZOTA">LBS KAREZOTA</option>';
+            section_options_str  += '<option value="LBS KOMP. BARUGA - REC. UVRI">LBS KOMP. BARUGA - REC. UVRI</option>';
+            section_options_str  += '<option value="LBS KUBURAN CINA - LBS BORONG">LBS KUBURAN CINA - LBS BORONG</option>';
+            section_options_str  += '<option value="LBS KUMALA - LBS ANDI TONRO">LBS KUMALA - LBS ANDI TONRO</option>';
+            section_options_str  += '<option value="LBS LAIKANG - UJUNG JARING">LBS LAIKANG - UJUNG JARING</option>';
+            section_options_str  += '<option value="LBS LAN - LBS 3 WAY BPK & LBS 3 WAY PETTARANI">LBS LAN - LBS 3 WAY BPK & LBS 3 WAY PETTARANI</option>';
+            section_options_str  += '<option value="LBS LAN - LBS 3WAY PETTARANI - LBS 3WAY BPK">LBS LAN - LBS 3WAY PETTARANI - LBS 3WAY BPK</option>';
+            section_options_str  += '<option value="LBS LANDAK - LBS SATRIA - LBS RS LABUAN BAJI - LBS SERIGALA">LBS LANDAK - LBS SATRIA - LBS RS LABUAN BAJI - LBS SERIGALA</option>';
+            section_options_str  += '<option value="LBS LASULORO - LBS NIPA-NIPA & LBS BUKIT CAHAYA MANGGALA">LBS LASULORO - LBS NIPA-NIPA & LBS BUKIT CAHAYA MANGGALA</option>';
+            section_options_str  += '<option value="LBS LBS POMPA BENSIN - LBS CITRALAND & LBS RS BAHAGIA">LBS LBS POMPA BENSIN - LBS CITRALAND & LBS RS BAHAGIA</option>';
+            section_options_str  += '<option value="LBS MAKKIO BAJI - LBS TPA">LBS MAKKIO BAJI - LBS TPA</option>';
+            section_options_str  += '<option value="LBS MALINO - REC PARANGBOBBO">LBS MALINO - REC PARANGBOBBO</option>';
+            section_options_str  += '<option value="LBS MANUAL BENTENG TINGGI - GH MALINO">LBS MANUAL BENTENG TINGGI - GH MALINO</option>';
+            section_options_str  += '<option value="LBS MANUAL BODIA - UJUNG">LBS MANUAL BODIA - UJUNG</option>';
+            section_options_str  += '<option value="LBS MANUAL BUKIT PARIGI - LBS MANUAL JONJO">LBS MANUAL BUKIT PARIGI - LBS MANUAL JONJO</option>';
+            section_options_str  += '<option value="LBS MANUAL CENGKONG - LBS BALASUKA - REC TASILILU">LBS MANUAL CENGKONG - LBS BALASUKA - REC TASILILU</option>';
+            section_options_str  += '<option value="LBS MANUAL DOJA - SECT DOJA">LBS MANUAL DOJA - SECT DOJA</option>';
+            section_options_str  += '<option value="LBS MANUAL JIPANG - REC SANROBONE">LBS MANUAL JIPANG - REC SANROBONE</option>';
+            section_options_str  += '<option value="LBS MANUAL JONJO - LBS MANUAL SIRIYA">LBS MANUAL JONJO - LBS MANUAL SIRIYA</option>';
+            section_options_str  += '<option value="LBS MANUAL LANNA - LBS INHUTANI - LBS BONTOPARANG">LBS MANUAL LANNA - LBS INHUTANI - LBS BONTOPARANG</option>';
+            section_options_str  += '<option value="LBS MANUAL LOMBASSANG - LBS MANUAL PATTALASSANG">LBS MANUAL LOMBASSANG - LBS MANUAL PATTALASSANG</option>';
+            section_options_str  += '<option value="LBS MANUAL NYU&apos;LU - SECT PARANGLOMPOA">LBS MANUAL NYU&apos;LU - SECT PARANGLOMPOA</option>';
+            section_options_str  += '<option value="LBS MANUAL PABENTENGAN - UJUNG">LBS MANUAL PABENTENGAN - UJUNG</option>';
+            section_options_str  += '<option value="LBS MANUAL PALILANGAN - FCO TALA TALA">LBS MANUAL PALILANGAN - FCO TALA TALA</option>';
+            section_options_str  += '<option value="LBS MANUAL PARANGLOMPOA - LBS DEPAN KTR BTLOE- LBS BONTOLOE LAMA">LBS MANUAL PARANGLOMPOA - LBS DEPAN KTR BTLOE- LBS BONTOLOE LAMA</option>';
+            section_options_str  += '<option value="LBS MANUAL PATTALASANG - FCO CILALLANG">LBS MANUAL PATTALASANG - FCO CILALLANG</option>';
+            section_options_str  += '<option value="LBS MANUAL PATTALASSANG - LBS SIRONJONG">LBS MANUAL PATTALASSANG - LBS SIRONJONG</option>';
+            section_options_str  += '<option value="LBS MANUAL SANROBONE - UJUNG">LBS MANUAL SANROBONE - UJUNG</option>';
+            section_options_str  += '<option value="LBS MANUAL SIRIYA - LBS JE&apos;NE BATU">LBS MANUAL SIRIYA - LBS JE&apos;NE BATU</option>';
+            section_options_str  += '<option value="LBS MANUAL TALA TALA - UJUNG">LBS MANUAL TALA TALA - UJUNG</option>';
+            section_options_str  += '<option value="LBS MATTOANGING - SECT BELAKA">LBS MATTOANGING - SECT BELAKA</option>';
+            section_options_str  += '<option value="LBS MEGA REZKY - LBS POMPA BENSIN">LBS MEGA REZKY - LBS POMPA BENSIN</option>';
+            section_options_str  += '<option value="LBS PABENTENGAN - REC KALASERENA">LBS PABENTENGAN - REC KALASERENA</option>';
+            section_options_str  += '<option value="LBS PABRIK GULA 1 - LBS PABRIK GULA 2">LBS PABRIK GULA 1 - LBS PABRIK GULA 2</option>';
+            section_options_str  += '<option value="LBS PABRIK KOREK - LBS PATTIRO DAN 3WAY NURUL IMAN">LBS PABRIK KOREK - LBS PATTIRO DAN 3WAY NURUL IMAN</option>';
+            section_options_str  += '<option value="LBS PAKKABBA - LBS KALUKUANG DAN LBS BONTO LEBANG">LBS PAKKABBA - LBS KALUKUANG DAN LBS BONTO LEBANG</option>';
+            section_options_str  += '<option value="LBS PASAR PABAENG BAENG - LBS KUMALA & LBS SATRIA">LBS PASAR PABAENG BAENG - LBS KUMALA & LBS SATRIA</option>';
+            section_options_str  += '<option value="LBS PELAYARAN - REC GALESONG UTARA DAN LBS ABD KUDUS">LBS PELAYARAN - REC GALESONG UTARA DAN LBS ABD KUDUS</option>';
+            section_options_str  += '<option value="LBS PENDIDIKAN - LBS CLARO - LBS IKIP - LBS LANDAK">LBS PENDIDIKAN - LBS CLARO - LBS IKIP - LBS LANDAK</option>';
+            section_options_str  += '<option value="LBS PERAWAT - UJUNG , LBS SKARDA & LBS KARUNRUNG">LBS PERAWAT - UJUNG , LBS SKARDA & LBS KARUNRUNG</option>';
+            section_options_str  += '<option value="LBS PESONA - LBS PANCIRO DAN LBS KANTOR CAMAT">LBS PESONA - LBS PANCIRO DAN LBS KANTOR CAMAT</option>';
+            section_options_str  += '<option value="LBS PURI - LBS TODDOPULI 7">LBS PURI - LBS TODDOPULI 7</option>';
+            section_options_str  += '<option value="LBS RS BAHAGIA - LBS MINASA UPA">LBS RS BAHAGIA - LBS MINASA UPA</option>';
+            section_options_str  += '<option value="LBS RS KHADIJA - LBS BANTA BANTAENG - LBS SERIGALA">LBS RS KHADIJA - LBS BANTA BANTAENG - LBS SERIGALA</option>';
+            section_options_str  += '<option value="LBS RUTAN - LBS DIAZ & LBS BI">LBS RUTAN - LBS DIAZ & LBS BI</option>';
+            section_options_str  += '<option value="LBS RUTAN - LBS DIAZ & LBS PERUM BI">LBS RUTAN - LBS DIAZ & LBS PERUM BI</option>';
+            section_options_str  += '<option value="LBS SALEKOWA - LBS TOKKA">LBS SALEKOWA - LBS TOKKA</option>';
+            section_options_str  += '<option value="LBS SAMATA - REC PACCINONGANG">LBS SAMATA - REC PACCINONGANG</option>';
+            section_options_str  += '<option value="LBS SAMAYA - LBS INDOSIAR">LBS SAMAYA - LBS INDOSIAR</option>';
+            section_options_str  += '<option value="LBS SERO - LBS KATANGKA">LBS SERO - LBS KATANGKA</option>';
+            section_options_str  += '<option value="LBS SMA 3 - LBS YUSUF BAUTY, LBS GAPENSI DAN GH RS SYEIKH YUSUF">LBS SMA 3 - LBS YUSUF BAUTY, LBS GAPENSI DAN GH RS SYEIKH YUSUF</option>';
+            section_options_str  += '<option value="LBS SMP 8 - LBS BORONG & LBS STIKI">LBS SMP 8 - LBS BORONG & LBS STIKI</option>';
+            section_options_str  += '<option value="LBS SUKARIA - UJUNG">LBS SUKARIA - UJUNG</option>';
+            section_options_str  += '<option value="LBS SWADAYA - LBS FLYOVER, LBS SUKARIA & LBS 3 WAY PELITA">LBS SWADAYA - LBS FLYOVER, LBS SUKARIA & LBS 3 WAY PELITA</option>';
+            section_options_str  += '<option value="LBS SWADAYA - LBS SUKARIA, LBS FLY OVER & 3 WAY PETTARANI">LBS SWADAYA - LBS SUKARIA, LBS FLY OVER & 3 WAY PETTARANI</option>';
+            section_options_str  += '<option value="LBS TAMADAMPENG - LBS BENTANG">LBS TAMADAMPENG - LBS BENTANG</option>';
+            section_options_str  += '<option value="LBS TAMANYELENG - UJUNG JARING">LBS TAMANYELENG - UJUNG JARING</option>';
+            section_options_str  += '<option value="LBS THALIA - LBS BOKA, LBS KALUKUANG DAN LBS TANETEA">LBS THALIA - LBS BOKA, LBS KALUKUANG DAN LBS TANETEA</option>';
+            section_options_str  += '<option value="LBS TMP - LBS UNITED TRACTOR & LBS RACING CENTER">LBS TMP - LBS UNITED TRACTOR & LBS RACING CENTER</option>';
+            section_options_str  += '<option value="LBS TPA - LBS TAMANGAPA">LBS TPA - LBS TAMANGAPA</option>';
+            section_options_str  += '<option value="LBS TPI - REC PAKATTO DAN LBS REC BILI-BILI">LBS TPI - REC PAKATTO DAN LBS REC BILI-BILI</option>';
+            section_options_str  += '<option value="LBS VILLA SURYA MAS - LBS STIKI & LBS TODDOPULI 7">LBS VILLA SURYA MAS - LBS STIKI & LBS TODDOPULI 7</option>';
+            section_options_str  += '<option value="LBS WONG SOLO - LBS KOMP BI">LBS WONG SOLO - LBS KOMP BI</option>';
+            section_options_str  += '<option value="LBS WONG SOLO - LBS PERUM BI">LBS WONG SOLO - LBS PERUM BI</option>';
+            section_options_str  += '<option value="LBS YUSUF BEAUTY - LBS MANGGARUPI">LBS YUSUF BEAUTY - LBS MANGGARUPI</option>';
+            section_options_str  += '<option value="PANGKAL - 3WAY NURUL IMAN DAN REC DATO">PANGKAL - 3WAY NURUL IMAN DAN REC DATO</option>';
+            section_options_str  += '<option value="PANGKAL - GH AKKARENA - SECT SDH">PANGKAL - GH AKKARENA - SECT SDH</option>';
+            section_options_str  += '<option value="PANGKAL - GH SUNGGUMINASA">PANGKAL - GH SUNGGUMINASA</option>';
+            section_options_str  += '<option value="PANGKAL - GH UJBA">PANGKAL - GH UJBA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS 3 WAY RAPPOCINI & LBS LAPOASE">PANGKAL - LBS 3 WAY RAPPOCINI & LBS LAPOASE</option>';
+            section_options_str  += '<option value="PANGKAL - LBS AENGTOA">PANGKAL - LBS AENGTOA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS ANUGRAH">PANGKAL - LBS ANUGRAH</option>';
+            section_options_str  += '<option value="PANGKAL - LBS AROEPALA">PANGKAL - LBS AROEPALA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS BANTINOTO">PANGKAL - LBS BANTINOTO</option>';
+            section_options_str  += '<option value="PANGKAL - LBS BILAYYA">PANGKAL - LBS BILAYYA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS BONTOALA">PANGKAL - LBS BONTOALA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS BORONG UNTIA">PANGKAL - LBS BORONG UNTIA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS BURUNG-BURUNG">PANGKAL - LBS BURUNG-BURUNG</option>';
+            section_options_str  += '<option value="PANGKAL - LBS CLUB">PANGKAL - LBS CLUB</option>';
+            section_options_str  += '<option value="PANGKAL - LBS CONTINENT">PANGKAL - LBS CONTINENT</option>';
+            section_options_str  += '<option value="PANGKAL - LBS COTO SUNGGUH DAN LBS TANGGUL">PANGKAL - LBS COTO SUNGGUH DAN LBS TANGGUL</option>';
+            section_options_str  += '<option value="PANGKAL - LBS CV DEWI">PANGKAL - LBS CV DEWI</option>';
+            section_options_str  += '<option value="PANGKAL - LBS GORO">PANGKAL - LBS GORO</option>';
+            section_options_str  += '<option value="PANGKAL - LBS HAJI KALLA & LBS ZAT ASAM">PANGKAL - LBS HAJI KALLA & LBS ZAT ASAM</option>';
+            section_options_str  += '<option value="PANGKAL - LBS KUBURAN CINA">PANGKAL - LBS KUBURAN CINA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS LAN">PANGKAL - LBS LAN</option>';
+            section_options_str  += '<option value="PANGKAL - LBS LANJOBOKO">PANGKAL - LBS LANJOBOKO</option>';
+            section_options_str  += '<option value="PANGKAL - LBS LASULORO">PANGKAL - LBS LASULORO</option>';
+            section_options_str  += '<option value="PANGKAL - LBS MAKKAWARI DAN LBS TAMANGAPA">PANGKAL - LBS MAKKAWARI DAN LBS TAMANGAPA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS MAKKIO BAJI & LBS ANTANG">PANGKAL - LBS MAKKIO BAJI & LBS ANTANG</option>';
+            section_options_str  += '<option value="PANGKAL - LBS MEGA REZKY, LBS PURI & LBS TAMALATE">PANGKAL - LBS MEGA REZKY, LBS PURI & LBS TAMALATE</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PABENTENGAN">PANGKAL - LBS PABENTENGAN</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PABRIK KOREK">PANGKAL - LBS PABRIK KOREK</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PARIRISI">PANGKAL - LBS PARIRISI</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PELAYARAN">PANGKAL - LBS PELAYARAN</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PERAWAT & LBS TAMALATE">PANGKAL - LBS PERAWAT & LBS TAMALATE</option>';
+            section_options_str  += '<option value="PANGKAL - LBS PESONA DAN LBS ABD KUDUS">PANGKAL - LBS PESONA DAN LBS ABD KUDUS</option>';
+            section_options_str  += '<option value="PANGKAL - LBS RUTAN">PANGKAL - LBS RUTAN</option>';
+            section_options_str  += '<option value="PANGKAL - LBS SAMATA DAN LBS MACANDA">PANGKAL - LBS SAMATA DAN LBS MACANDA</option>';
+            section_options_str  += '<option value="PANGKAL - LBS SMP 8 & LBS BLK">PANGKAL - LBS SMP 8 & LBS BLK</option>';
+            section_options_str  += '<option value="PANGKAL - LBS SPMA DAN GH UDIKLAT PLN">PANGKAL - LBS SPMA DAN GH UDIKLAT PLN</option>';
+            section_options_str  += '<option value="PANGKAL - LBS TMP & LBS BLK">PANGKAL - LBS TMP & LBS BLK</option>';
+            section_options_str  += '<option value="PANGKAL - LBS VILLA SURYA MAS & LBS PASAR TODDOPULI">PANGKAL - LBS VILLA SURYA MAS & LBS PASAR TODDOPULI</option>';
+            section_options_str  += '<option value="PANGKAL - LBS WONG SOLO">PANGKAL - LBS WONG SOLO</option>';
+            section_options_str  += '<option value="PANGKAL - REC BORONG TAIPA">PANGKAL - REC BORONG TAIPA</option>';
+            section_options_str  += '<option value="PANGKAL - REC BUJJULU">PANGKAL - REC BUJJULU</option>';
+            section_options_str  += '<option value="PANGKAL - REC CAMBAYYA DAN LBS PASAR SUBUH">PANGKAL - REC CAMBAYYA DAN LBS PASAR SUBUH</option>';
+            section_options_str  += '<option value="PANGKAL - REC MUTIARA">PANGKAL - REC MUTIARA</option>';
+            section_options_str  += '<option value="PANGKAL - REC NISSAN">PANGKAL - REC NISSAN</option>';
+            section_options_str  += '<option value="PANGKAL - REC PATTALLASSANG">PANGKAL - REC PATTALLASSANG</option>';
+            section_options_str  += '<option value="PANGKAL - REC RAFIS">PANGKAL - REC RAFIS</option>';
+            section_options_str  += '<option value="PANGKAL - REC TALLANG-TALLANG">PANGKAL - REC TALLANG-TALLANG</option>';
+            section_options_str  += '<option value="PANGKAL - REC TAMACINNA DAN LBS BOKA">PANGKAL - REC TAMACINNA DAN LBS BOKA</option>';
+            section_options_str  += '<option value="PANGKAL - REC. BORSA">PANGKAL - REC. BORSA</option>';
+            section_options_str  += '<option value="PANGKAL - RECLOSER NISSAN">PANGKAL - RECLOSER NISSAN</option>';
+            section_options_str  += '<option value="PANGKAL - RECLOSER PENDIDIKAN">PANGKAL - RECLOSER PENDIDIKAN</option>';
+            section_options_str  += '<option value="PANGKAL - RECLOSER RAMAYANA & GH RAMAYANA">PANGKAL - RECLOSER RAMAYANA & GH RAMAYANA</option>';
+            section_options_str  += '<option value="PANGKAL - SECT 3 W DG TATA">PANGKAL - SECT 3 W DG TATA</option>';
+            section_options_str  += '<option value="PANGKAL - SECT 3 WAY PARANGTAMBUNG">PANGKAL - SECT 3 WAY PARANGTAMBUNG</option>';
+            section_options_str  += '<option value="PANGKAL - SECT BENTENG SOMBA OPU">PANGKAL - SECT BENTENG SOMBA OPU</option>';
+            section_options_str  += '<option value="PANGKAL - SECT TANGGUL - SECT MUHAJIRIN">PANGKAL - SECT TANGGUL - SECT MUHAJIRIN</option>';
+            section_options_str  += '<option value="PANGKAL - UJUNG JARING">PANGKAL - UJUNG JARING</option>';
+            section_options_str  += '<option value="PANGKAL GI BORONGLOE - GI PLTA BILI-BILI">PANGKAL GI BORONGLOE - GI PLTA BILI-BILI</option>';
+            section_options_str  += '<option value="PERCABANGAN JTM CAMBAYYA - UJUNG JARING JTM BONE">PERCABANGAN JTM CAMBAYYA - UJUNG JARING JTM BONE</option>';
+            section_options_str  += '<option value="PMT - REC_PEMECAH BATU">PMT - REC_PEMECAH BATU</option>';
+            section_options_str  += '<option value="PMT LENGKESE - REC CANREGO">PMT LENGKESE - REC CANREGO</option>';
+            section_options_str  += '<option value="PMT P_AKKARENA - SECT_UPPERHILLS">PMT P_AKKARENA - SECT_UPPERHILLS</option>';
+            section_options_str  += '<option value="PMT P_GMTDC - DCC_TANGGUL">PMT P_GMTDC - DCC_TANGGUL</option>';
+            section_options_str  += '<option value="PMT P_GONTANG - SECT AKPAR - SECT TAMAN TORAJA">PMT P_GONTANG - SECT AKPAR - SECT TAMAN TORAJA</option>';
+            section_options_str  += '<option value="PMT P_RAPPOCINI - SECT LAPPO ASE - SECT 3WAY BPK">PMT P_RAPPOCINI - SECT LAPPO ASE - SECT 3WAY BPK</option>';
+            section_options_str  += '<option value="PMT P_RINRA - GH_UPPERHILLS">PMT P_RINRA - GH_UPPERHILLS</option>';
+            section_options_str  += '<option value="PMT P_TANJUNG BUNGA 2 - GH_TRANS">PMT P_TANJUNG BUNGA 2 - GH_TRANS</option>';
+            section_options_str  += '<option value="PMT TEGAL - REC BULUJAYA">PMT TEGAL - REC BULUJAYA</option>';
+            section_options_str  += '<option value="REC BATUMALONRO - LBS MANUAL PALILANGAN">REC BATUMALONRO - LBS MANUAL PALILANGAN</option>';
+            section_options_str  += '<option value="REC BILACADDI - UJUNG JARING">REC BILACADDI - UJUNG JARING</option>';
+            section_options_str  += '<option value="REC BILI BILI - FCO MANUJU">REC BILI BILI - FCO MANUJU</option>';
+            section_options_str  += '<option value="REC BONTOMAJANNANG - REC PALALAKANG">REC BONTOMAJANNANG - REC PALALAKANG</option>';
+            section_options_str  += '<option value="REC BORONG TAIPA - LBS BONTOA DAN LBS PATTIRO">REC BORONG TAIPA - LBS BONTOA DAN LBS PATTIRO</option>';
+            section_options_str  += '<option value="REC BUJJULU - LBS 3WAY SPBU BILI BILI - REC BILI BILI -  LBS 3WAY TANAKARAENG">REC BUJJULU - LBS 3WAY SPBU BILI BILI - REC BILI BILI -  LBS 3WAY TANAKARAENG</option>';
+            section_options_str  += '<option value="REC BULUDOANG - SECT CIKOANG">REC BULUDOANG - SECT CIKOANG</option>';
+            section_options_str  += '<option value="REC BULUJAYA - SECT PARALABUA">REC BULUJAYA - SECT PARALABUA</option>';
+            section_options_str  += '<option value="REC CAMBAYYA - LBS THALIA DAN LBS PANCIRO">REC CAMBAYYA - LBS THALIA DAN LBS PANCIRO</option>';
+            section_options_str  += '<option value="REC CANREGO - LBS TOPEJAWA">REC CANREGO - LBS TOPEJAWA</option>';
+            section_options_str  += '<option value="REC GALESONG UTARA - LBS PAKKABBA">REC GALESONG UTARA - LBS PAKKABBA</option>';
+            section_options_str  += '<option value="REC HARTACO - SECT 3 WAY DG TATA 1 - SECT DG. NGEPPE">REC HARTACO - SECT 3 WAY DG TATA 1 - SECT DG. NGEPPE</option>';
+            section_options_str  += '<option value="REC HASANUDDIN - LBS SYECH YUSUF, LBS KATANGKA DAN LBS MASJID LAKIUNG">REC HASANUDDIN - LBS SYECH YUSUF, LBS KATANGKA DAN LBS MASJID LAKIUNG</option>';
+            section_options_str  += '<option value="REC JENEMATALLASA - LBS BULUBUMBUNG">REC JENEMATALLASA - LBS BULUBUMBUNG</option>';
+            section_options_str  += '<option value="REC KALASERENA - SECT RAPPOKALELENG - LBS MANUAL DOJA">REC KALASERENA - SECT RAPPOKALELENG - LBS MANUAL DOJA</option>';
+            section_options_str  += '<option value="REC MUTIARA - LBS DANAU MAWANG DAN LBS SPMA">REC MUTIARA - LBS DANAU MAWANG DAN LBS SPMA</option>';
+            section_options_str  += '<option value="REC NISSAN - 3 WAY MARICAYA">REC NISSAN - 3 WAY MARICAYA</option>';
+            section_options_str  += '<option value="REC PACCINONGANG - LBS KAREZOTA, LBS SERO DAN LBS MANGGARUPI">REC PACCINONGANG - LBS KAREZOTA, LBS SERO DAN LBS MANGGARUPI</option>';
+            section_options_str  += '<option value="REC PAKATTO - LBS SAMAYA">REC PAKATTO - LBS SAMAYA</option>';
+            section_options_str  += '<option value="REC PALALAKANG - GH GALESONG">REC PALALAKANG - GH GALESONG</option>';
+            section_options_str  += '<option value="REC PARANGBOBBO - LBS MANUAL TAMAONA">REC PARANGBOBBO - LBS MANUAL TAMAONA</option>';
+            section_options_str  += '<option value="REC PARANGMATA - LBS TAMADAMPENG - LBS BENTANG">REC PARANGMATA - LBS TAMADAMPENG - LBS BENTANG</option>';
+            section_options_str  += '<option value="REC PATTALLASSANG - 3WAY BALANGPUNIA">REC PATTALLASSANG - 3WAY BALANGPUNIA</option>';
+            section_options_str  += '<option value="REC PEMECAH BATU - SECT ATMAJAYA - LBS NURI">REC PEMECAH BATU - SECT ATMAJAYA - LBS NURI</option>';
+            section_options_str  += '<option value="REC RAFIS - LBS SMA 3, GH PDAM DAN LBS BATANG KALUKU">REC RAFIS - LBS SMA 3, GH PDAM DAN LBS BATANG KALUKU</option>';
+            section_options_str  += '<option value="REC SANROBONE - LBS TONASA">REC SANROBONE - LBS TONASA</option>';
+            section_options_str  += '<option value="REC SAPAYA - EXIM JENEBATU">REC SAPAYA - EXIM JENEBATU</option>';
+            section_options_str  += '<option value="REC SUROKALLING - REC SAPAYA - LBS MANUAL NYU&apos;LU">REC SUROKALLING - REC SAPAYA - LBS MANUAL NYU&apos;LU</option>';
+            section_options_str  += '<option value="REC TALLANG TALLANG - LBS BONTOA DAN LBS SALEKOWA">REC TALLANG TALLANG - LBS BONTOA DAN LBS SALEKOWA</option>';
+            section_options_str  += '<option value="REC TAMACINNA - SECT DOJA - SECT KALEBAJENG">REC TAMACINNA - SECT DOJA - SECT KALEBAJENG</option>';
+            section_options_str  += '<option value="REC TAMALALANG - LBS TAMANYELENG, LBS KANJILO DAN LBS KANTOR CAMAT">REC TAMALALANG - LBS TAMANYELENG, LBS KANJILO DAN LBS KANTOR CAMAT</option>';
+            section_options_str  += '<option value="REC. BORSA - GH PARIGI">REC. BORSA - GH PARIGI</option>';
+            section_options_str  += '<option value="REC. UVRI - LBS HASDIM & LBS NIPA-NIPA">REC. UVRI - LBS HASDIM & LBS NIPA-NIPA</option>';
+            section_options_str  += '<option value="RECLOSER PENDIDIKAN - LBS IKIP">RECLOSER PENDIDIKAN - LBS IKIP</option>';
+            section_options_str  += '<option value="RECLOSER RAMAYANA - LBS SWADAYA">RECLOSER RAMAYANA - LBS SWADAYA</option>';
+            section_options_str  += '<option value="REC_RAJAWALI - SECT_PENGHIBUR - LBS_3WAY_CPI">REC_RAJAWALI - SECT_PENGHIBUR - LBS_3WAY_CPI</option>';
+            section_options_str  += '<option value="SECT 3 WAY TANAKARAENG - SECT PATTALIKANG">SECT 3 WAY TANAKARAENG - SECT PATTALIKANG</option>';
+            section_options_str  += '<option value="SECT 3WAY BPK - DCC_RAPPOCINI">SECT 3WAY BPK - DCC_RAPPOCINI</option>';
+            section_options_str  += '<option value="SECT 3WAY DG TATA - SECT TABARIA">SECT 3WAY DG TATA - SECT TABARIA</option>';
+            section_options_str  += '<option value="SECT AKPAR - UJUNG">SECT AKPAR - UJUNG</option>';
+            section_options_str  += '<option value="SECT ARMED - SECT ANDI TONRO">SECT ARMED - SECT ANDI TONRO</option>';
+            section_options_str  += '<option value="SECT ATMAJAYA - GH_PHB">SECT ATMAJAYA - GH_PHB</option>';
+            section_options_str  += '<option value="SECT BENTENG SOMBA OPU - REC HARTACO">SECT BENTENG SOMBA OPU - REC HARTACO</option>';
+            section_options_str  += '<option value="SECT BONTOBARU - LBS LAIKANG">SECT BONTOBARU - LBS LAIKANG</option>';
+            section_options_str  += '<option value="SECT BUDI LUHUR - SECT DG NGEPPE - SECT ARMED">SECT BUDI LUHUR - SECT DG NGEPPE - SECT ARMED</option>';
+            section_options_str  += '<option value="SECT CIKOANG - SECT BONTOBARU">SECT CIKOANG - SECT BONTOBARU</option>';
+            section_options_str  += '<option value="SECT CILALLANG - SECT BANTA BANTAENG">SECT CILALLANG - SECT BANTA BANTAENG</option>';
+            section_options_str  += '<option value="SECT JEMBATAN - REC BULUDOANG">SECT JEMBATAN - REC BULUDOANG</option>';
+            section_options_str  += '<option value="SECT KALEBAJENG - SECT TANETEA">SECT KALEBAJENG - SECT TANETEA</option>';
+            section_options_str  += '<option value="SECT MUHAJIRIN - LBS 3WAY PARANGTAMBUNG - SECT TERMINAL MALENGKERI">SECT MUHAJIRIN - LBS 3WAY PARANGTAMBUNG - SECT TERMINAL MALENGKERI</option>';
+            section_options_str  += '<option value="SECT PARE PARE - UJUNG">SECT PARE PARE - UJUNG</option>';
+            section_options_str  += '<option value="SECT PATTALIKANG - REC SUROKALLING">SECT PATTALIKANG - REC SUROKALLING</option>';
+            section_options_str  += '<option value="SECT PELITA - UJUNG">SECT PELITA - UJUNG</option>';
+            section_options_str  += '<option value="SECT PERTAMINA - SECT TAKALARKOTA">SECT PERTAMINA - SECT TAKALARKOTA</option>';
+            section_options_str  += '<option value="SECT RAPPOKALELENG - SECT KP. PARANG">SECT RAPPOKALELENG - SECT KP. PARANG</option>';
+            section_options_str  += '<option value="SECT SENGKA - SECT KAMPUNG PARANG">SECT SENGKA - SECT KAMPUNG PARANG</option>';
+            section_options_str  += '<option value="SECT TABARIA -SECT PGA">SECT TABARIA -SECT PGA</option>';
+            section_options_str  += '<option value="SECT TAKALAR KOTA - SECT KALAMPA">SECT TAKALAR KOTA - SECT KALAMPA</option>';
+            section_options_str  += '<option value="SECT TAMAN TORAJA - SECT DIAN HARAPAN">SECT TAMAN TORAJA - SECT DIAN HARAPAN</option>';
+            section_options_str  += '<option value="SECT TERMINAL MALENGKERI - SECT ZAT ASAM">SECT TERMINAL MALENGKERI - SECT ZAT ASAM</option>';
+            section_options_str  += '<option value="SECT TONASA - LBS MANUAL SENGKA - SECT BT.RAMBA">SECT TONASA - LBS MANUAL SENGKA - SECT BT.RAMBA</option>';
+            section_options_str  += '<option value="SECT_3WAY_KAKATUA - GH_UJBD">SECT_3WAY_KAKATUA - GH_UJBD</option>';
+            section_options_str  += '<option value="SECT_JAMI - SECT_NURI - SECT_3WAY_KAKATUA">SECT_JAMI - SECT_NURI - SECT_3WAY_KAKATUA</option>';
+            section_options_str  += '<option value="SECT_UPPERHILLS - GH_CCC">SECT_UPPERHILLS - GH_CCC</option>';
+            section_options_str  += '<option value="TRAFO SOROBAYA - TRAFO SISIPAN SOROBAYA">TRAFO SOROBAYA - TRAFO SISIPAN SOROBAYA</option>';
+            sel_section.innerHTML = section_options_str;
+            div_section.appendChild(sel_section);
+            var lab_section = document.createElement('div');
+            lab_section.innerHTML = 'section';
+            lab_section.className = 'filterlabel';
+            div_section.appendChild(lab_section);
+            var reset_section = document.createElement('div');
+            reset_section.innerHTML = 'clear filter';
+            reset_section.className = 'filterlabel';
+            reset_section.onclick = function() {
+                var options = document.getElementById("sel_section").options;
+                for (var i=0; i < options.length; i++) {
+                    options[i].selected = false;
+                }
+                filterFunc();
+            };
+            div_section.appendChild(reset_section);
+        resetLabels([layer_pohon_connections_3]);
+        map.on("zoomend", function(){
+            resetLabels([layer_pohon_connections_3]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_pohon_connections_3]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_pohon_connections_3]);
+        });
+        </script>
+    </body>
+</html>
